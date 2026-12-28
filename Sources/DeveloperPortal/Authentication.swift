@@ -319,9 +319,9 @@ public extension DeveloperPortal {
 
         var headers: [String: String] = [
             "Content-Type": "text/x-xml-plist",
-            "X-MMe-Client-Info": anisetteData.clientInfo,
+            "X-MMe-Client-Info": Constants.Anisette.normalizedClientInfo(anisetteData.clientInfo),
             "Accept": "*/*",
-            "User-Agent": h.grandSlam.userAgent,
+            "User-Agent": Constants.Anisette.normalizedUserAgent(h.grandSlam.userAgent),
             "Connection": "close"
         ]
         // Since 2026-12-25 GrandSlam rejects init/complete requests that do
@@ -920,7 +920,7 @@ public extension DeveloperPortal {
             "X-Apple-I-MD": a.oneTimePassword,
             "X-Apple-I-MD-M": a.machineID,
             "X-Mme-Device-Id": a.deviceID,
-            "X-MMe-Client-Info": a.clientInfo,
+            "X-MMe-Client-Info": Constants.Anisette.normalizedClientInfo(a.clientInfo),
             "X-Apple-I-MD-LU": a.localUserID,
             "X-Apple-I-MD-RINFO": a.routingInfo,
             "X-Apple-I-SRL-NO": a.serialNumber,

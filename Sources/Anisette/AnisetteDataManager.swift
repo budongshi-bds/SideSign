@@ -389,8 +389,8 @@ public final class AnisetteDataManager: @unchecked Sendable {
             routingInfo: dictionary[Constants.Anisette.Headers.routingInfo]!,
             deviceID: dictionary[Constants.Anisette.Headers.deviceID]!,
             serialNumber: dictionary[Constants.Anisette.Headers.serialNumber]!,
-            clientInfo: dictionary[Constants.Anisette.Headers.clientInfo]!,
-            userAgent: dictionary[Constants.Anisette.Headers.userAgent]!,
+            clientInfo: Constants.Anisette.normalizedClientInfo(dictionary[Constants.Anisette.Headers.clientInfo]!),
+            userAgent: Constants.Anisette.normalizedUserAgent(dictionary[Constants.Anisette.Headers.userAgent]!),
             clientTime: dictionary[Constants.Anisette.Headers.clientTime]!,
             locale: dictionary[Constants.Anisette.Headers.locale]!,
             timeZone: dictionary[Constants.Anisette.Headers.timeZone]!
@@ -431,6 +431,21 @@ public final class AnisetteDataManager: @unchecked Sendable {
                 debugLog("[AnisetteDataManager] Reusing cached remote Anisette data for \(serverURL.absoluteString) (age: \(String(format: "%.1fs", Date().timeIntervalSince(cache.timestamp))))")
                 return (cache.data, cache.newAdiBlob)
             }
+        }
+
+        // Normalize before provisioning: the SPIM/PTM requests are sent
+        // by this device straight to Apple with these headers, and Apple
+        // 503s "<macOS;" client info / old akd UAs (including ones fetched
+        // from an anisette server and saved as overrides).
+        var headers = headers
+        if var normalized = headers {
+            if let clientInfo = normalized.clientInfo {
+                normalized.clientInfo = Constants.Anisette.normalizedClientInfo(clientInfo)
+            }
+            if let userAgent = normalized.userAgent {
+                normalized.userAgent = Constants.Anisette.normalizedUserAgent(userAgent)
+            }
+            headers = normalized
         }
 
         let clientInfo = headers?.clientInfo ?? Constants.Anisette.defaultClientInfo

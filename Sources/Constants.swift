@@ -15,7 +15,11 @@ public enum Constants {
         public static let service        = "iCloud"
         public static let headerVersion  = "1.0.1"
         public static let authApp        = "com.apple.gs.xcode.auth"
-        public static let userAgent      = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.dt.Xcode/26.0)"
+        // Apple's edge answers HTTP 503 to old akd user agents
+        // (CFNetwork/808.1.4, 978.0.7) and to the AuthKit-style UA on
+        // GrandSlam/provisioning requests since late 2026; use a current
+        // akd UA. Needs proper testing on a real account.
+        public static let userAgent      = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
     }
 
     // https://idmsa.apple.com/appleauth/auth/devices
@@ -126,8 +130,30 @@ public enum Constants {
     }
 
     public enum Anisette {
-        public static let defaultClientInfo     = AnisetteConstants.defaultClientInfo
-        public static let defaultUserAgent      = AnisetteConstants.defaultUserAgent
+        // Do not use AnisetteKit's defaults here: its client info says
+        // "<macOS;...>" and its UA is AuthKit-style, both of which Apple
+        // now answers with HTTP 503 on the ADI provisioning (SPIM) and
+        // GrandSlam endpoints. Needs proper testing on a real account.
+        public static let defaultClientInfo     = "<Mac15,7> <Mac OS X;27.0;26A5378j> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+        public static let defaultUserAgent      = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
+
+        /// Rewrite a client-info string Apple would 503 ("<macOS;") into
+        /// the accepted "<Mac OS X;" form, leaving the rest untouched.
+        public static func normalizedClientInfo(_ clientInfo: String) -> String {
+            clientInfo.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
+        }
+
+        /// Replace user agents Apple would 503 (old akd CFNetwork builds
+        /// handed out by anisette servers, AuthKit-style UA) with the
+        /// current akd UA; leave anything else untouched.
+        public static func normalizedUserAgent(_ userAgent: String) -> String {
+            let rejectedMarkers = ["CFNetwork/808.1.4", "CFNetwork/978.0.7"]
+            if rejectedMarkers.contains(where: { userAgent.contains($0) })
+                || userAgent.hasPrefix("AuthKit/1 (Macintosh") {
+                return defaultUserAgent
+            }
+            return userAgent
+        }
 
         public enum URLs {
             public static let grandSlamLookup   = AnisetteConstants.URLs.grandSlamLookup
