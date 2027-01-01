@@ -15,6 +15,18 @@ public enum Constants {
         public static let service        = "iCloud"
         public static let headerVersion  = "1.0.1"
         public static let authApp        = "com.apple.gs.xcode.auth"
+        // Full Xcode client identity for GrandSlam init/complete. Naming
+        // SideStore worked 2026-12-28 but -20970 returned 2027-01-01;
+        // match isideload/iloader's verified Xcode identity instead.
+        public static let clientAppName  = "Xcode"
+        public static let clientBundleID = "com.apple.dt.Xcode"
+        public static let xcodeVersion   = "27.0 (27A5218g)"
+        public static let fallbackSerialNumber = "C02000000000"
+
+        public static func serialNumber(_ raw: String) -> String {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            return (trimmed.isEmpty || trimmed == "0") ? fallbackSerialNumber : trimmed
+        }
         // Apple's edge answers HTTP 503 to old akd user agents
         // (CFNetwork/808.1.4, 978.0.7) and to the AuthKit-style UA on
         // GrandSlam/provisioning requests since late 2026; use a current

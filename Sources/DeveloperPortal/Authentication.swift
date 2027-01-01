@@ -33,6 +33,7 @@ public extension DeveloperPortal {
             "pbe": false,
             "prkgen": true,
             "svct": customHeaders.grandSlam.service,
+            "capp": Constants.GrandSlam.clientAppName,
             "loc": anisetteData.locale,
             "X-Apple-Locale": anisetteData.locale,
             "X-Apple-I-MD": anisetteData.oneTimePassword,
@@ -40,7 +41,7 @@ public extension DeveloperPortal {
             "X-Mme-Device-Id": anisetteData.deviceID,
             "X-Apple-I-MD-LU": anisetteData.localUserID,
             "X-Apple-I-MD-RINFO": anisetteData.routingInfo,
-            "X-Apple-I-SRL-NO": anisetteData.serialNumber,
+            "X-Apple-I-SRL-NO": Constants.GrandSlam.serialNumber(anisetteData.serialNumber),
             "X-Apple-I-Client-Time": anisetteData.clientTime,
             "X-Apple-I-TimeZone": anisetteData.timeZone
         ]
@@ -326,12 +327,17 @@ public extension DeveloperPortal {
         ]
         // Since 2026-12-25 GrandSlam rejects init/complete requests that do
         // not name the client app with error -20970, before checking the
-        // password. Name the app on those two requests only; apptokens must
-        // not carry these headers. Needs proper testing on a real account.
+        // password. Naming SideStore worked 2026-12-28 but -20970 returned
+        // 2027-01-01, so send the full Xcode identity isideload/iloader
+        // verified instead. Those two requests only; apptokens must not
+        // carry these headers. Needs proper testing on a real account.
         if let operation = requestParameters["o"] as? String,
            operation == "init" || operation == "complete" {
-            headers["X-Apple-I-Client-Bundle-Id"] = "com.SideStore.SideStore"
-            headers["X-Apple-Client-App-Name"] = "SideStore"
+            headers["X-Apple-Client-App-Name"] = Constants.GrandSlam.clientAppName
+            headers["X-Apple-I-Client-Bundle-Id"] = Constants.GrandSlam.clientBundleID
+            headers["X-Apple-App-Info"] = h.grandSlam.authApp
+            headers["X-Xcode-Version"] = Constants.GrandSlam.xcodeVersion
+            headers["X-Apple-I-SRL-NO"] = Constants.GrandSlam.serialNumber(anisetteData.serialNumber)
         }
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
 
