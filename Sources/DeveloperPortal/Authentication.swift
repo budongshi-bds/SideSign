@@ -33,7 +33,7 @@ public extension DeveloperPortal {
             "pbe": false,
             "prkgen": true,
             "svct": customHeaders.grandSlam.service,
-            "capp": Constants.GrandSlam.clientAppName,
+            "capp": Constants.GrandSlam.cappName,
             "loc": anisetteData.locale,
             "X-Apple-Locale": anisetteData.locale,
             "X-Apple-I-MD": anisetteData.oneTimePassword,

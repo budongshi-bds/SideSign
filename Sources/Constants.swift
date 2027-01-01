@@ -15,17 +15,23 @@ public enum Constants {
         public static let service        = "iCloud"
         public static let headerVersion  = "1.0.1"
         public static let authApp        = "com.apple.gs.xcode.auth"
-        // Full Xcode client identity for GrandSlam init/complete. Naming
-        // SideStore worked 2026-12-28 but -20970 returned 2027-01-01;
-        // match isideload/iloader's verified Xcode identity instead.
-        public static let clientAppName  = "Xcode"
-        public static let clientBundleID = "com.apple.dt.Xcode"
+        // GrandSlam init/complete identity, aligned with isideload
+        // be83b0a (iloader v2.4.9, 2027-01-01): Apple started rejecting
+        // the all-zero placeholder serial C02000000000 with -20970, and
+        // isideload also stopped naming Xcode in the app-name/bundle-id
+        // headers (own identity instead; capp in cpd stays "Xcode").
+        // Needs proper testing on a real account.
+        public static let clientAppName  = "SideStore"
+        public static let clientBundleID = "com.SideStore.SideStore"
+        public static let cappName       = "Xcode"
         public static let xcodeVersion   = "27.0 (27A5218g)"
-        public static let fallbackSerialNumber = "C02000000000"
+        public static let fallbackSerialNumber = "C02000010000"
 
         public static func serialNumber(_ raw: String) -> String {
-            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            return (trimmed.isEmpty || trimmed == "0") ? fallbackSerialNumber : trimmed
+            // Mirror isideload: always send the non-zero placeholder,
+            // never the anisette identity's serial (which for identities
+            // provisioned since 2026-12-30 is the rejected all-zero one).
+            fallbackSerialNumber
         }
         // Apple's edge answers HTTP 503 to old akd user agents
         // (CFNetwork/808.1.4, 978.0.7) and to the AuthKit-style UA on
